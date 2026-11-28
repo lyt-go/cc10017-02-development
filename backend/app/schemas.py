@@ -29,3 +29,25 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ReceiptLinePayload(BaseModel):
+    实物件号: str
+    扫录封条号: str
+    领取结果: str | None = None
+    样品编号: str | None = None
+    差异说明: str | None = None
+
+
+class ReceiptSubmitPayload(BaseModel):
+    交接箱编号: str
+    领样人: str
+    lines: list[ReceiptLinePayload] = Field(default_factory=list)
+
+
+class LabRegisterPayload(BaseModel):
+    实物件号: str
+    试验项目: str
+    试验人: str
+    试验方法: str | None = "GB/T 50123"
+    试验编号: str | None = None

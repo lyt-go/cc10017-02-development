@@ -48,6 +48,36 @@ INS_B1 = "WS-B1-01"
 SEIS_L1 = "WT-L01"
 SEIS_L2 = "WT-L02"
 
+# 交接箱（整箱土样交接）
+BOX_A1 = "JX-A-01"
+BOX_B1 = "JX-B-01"
+BOX_A2 = "JX-A-02"
+
+# 实物件号与封条号
+HW_A1_01 = "HW-A1-01"
+HW_A1_02 = "HW-A1-02"
+HW_B1_01 = "HW-B1-01"
+HW_A2_01 = "HW-A2-01"
+
+SEAL_A1_02 = "FT-A1-02"
+SEAL_A1_04 = "FT-A1-04"
+SEAL_B1_02 = "FT-B1-02"
+SEAL_A2_01 = "FT-A2-01"
+
+# 新增送检土样
+SOIL_A1_4 = "TY-A1-04"
+SOIL_B1_2 = "TY-B1-02"
+
+# 18 个标准业务模块：样品领取相关台账是领域子表，不计入模块总数。
+MODULE_KEYS = (
+    "project_register", "borehole_record", "stratum_layer",
+    "soil_sample", "lab_test", "in_situ_test", "rock_sample",
+    "groundwater_obs", "drilling_log", "survey_point",
+    "profile_section", "bearing_capacity", "seismic_survey",
+    "parameter_stat", "survey_report", "quality_check",
+    "equipment_calib", "data_archive",
+)
+
 SEED_ROWS: dict[str, list[dict[str, Any]]] = {
     "project_register": [
         {
@@ -209,6 +239,20 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "取样深度(m)": "35.0-35.5", "样品类型": "岩样",
             "取样方法": "岩芯管", "取样人": "赵技师",
             "取样日期": "2026-09-13", "备注说明": "强风化花岗岩，RQD低"
+        },
+        {
+            "id": 6, "status": "已送检", "pending": True, "abnormal": False,
+            "样品编号": SOIL_A1_4, "取样钻孔": BORE_A1,
+            "取样深度(m)": "22.0-22.5", "样品类型": "原状样",
+            "取样方法": "薄壁取土器", "取样人": "赵技师",
+            "取样日期": "2026-09-18", "备注说明": "粉质粘土，已随交接箱送检"
+        },
+        {
+            "id": 7, "status": "已送检", "pending": True, "abnormal": False,
+            "样品编号": SOIL_B1_2, "取样钻孔": BORE_B1,
+            "取样深度(m)": "12.0-12.5", "样品类型": "扰动样",
+            "取样方法": "岩芯管", "取样人": "孙技师",
+            "取样日期": "2026-09-18", "备注说明": "中粗砂，已随交接箱送检"
         },
     ],
     "lab_test": [
@@ -562,4 +606,53 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "归档状态": "", "备注说明": f"包括{LAB_A1_1}等室内试验原始数据"
         },
     ],
+    # ── 样品领取领域子表（不计入18个标准业务模块） ─────────────────────────────
+    "handover_box": [
+        {
+            "id": 1, "status": "在途", "pending": True, "abnormal": False,
+            "交接箱编号": BOX_A1, "所属项目": PROJ_A,
+            "交接日期": "2026-09-19", "送检人": "赵技师", "接收单位": "中心试验室",
+            "备注说明": "A箱，含两件ZK-A1原状土样"
+        },
+        {
+            "id": 2, "status": "在途", "pending": True, "abnormal": False,
+            "交接箱编号": BOX_B1, "所属项目": PROJ_B,
+            "交接日期": "2026-09-19", "送检人": "孙技师", "接收单位": "中心试验室",
+            "备注说明": "B工程交接箱，用于跨工程封条核对"
+        },
+        {
+            "id": 3, "status": "在途", "pending": True, "abnormal": False,
+            "交接箱编号": BOX_A2, "所属项目": PROJ_A,
+            "交接日期": "2026-09-19", "送检人": "赵技师", "接收单位": "中心试验室",
+            "备注说明": "含尚未送检样品，验证跳级登记拦截"
+        },
+    ],
+    "handover_item": [
+        {
+            "id": 1, "status": "待领取", "pending": True, "abnormal": False,
+            "box_id": 1, "实物件号": HW_A1_01, "交接箱编号": BOX_A1,
+            "样品编号": SOIL_A1_2, "取样钻孔": BORE_A1, "所属项目": PROJ_A,
+            "送检封条号": SEAL_A1_02, "封条状态": "完好", "备注说明": "首件，封条完好"
+        },
+        {
+            "id": 2, "status": "待领取", "pending": True, "abnormal": False,
+            "box_id": 1, "实物件号": HW_A1_02, "交接箱编号": BOX_A1,
+            "样品编号": SOIL_A1_4, "取样钻孔": BORE_A1, "所属项目": PROJ_A,
+            "送检封条号": SEAL_A1_04, "封条状态": "完好", "备注说明": "第二件，按送检记录应为FT-A1-04"
+        },
+        {
+            "id": 3, "status": "待领取", "pending": True, "abnormal": False,
+            "box_id": 2, "实物件号": HW_B1_01, "交接箱编号": BOX_B1,
+            "样品编号": SOIL_B1_2, "取样钻孔": BORE_B1, "所属项目": PROJ_B,
+            "送检封条号": SEAL_B1_02, "封条状态": "完好", "备注说明": "另一工程的封条，不能用于A箱"
+        },
+        {
+            "id": 4, "status": "待领取", "pending": True, "abnormal": True,
+            "box_id": 3, "实物件号": HW_A2_01, "交接箱编号": BOX_A2,
+            "样品编号": SOIL_A2_1, "取样钻孔": BORE_A2, "所属项目": PROJ_A,
+            "送检封条号": SEAL_A2_01, "封条状态": "待核对", "备注说明": "样品尚未送检，仅可列为差异件"
+        },
+    ],
+    "sample_receipt": [],
+    "sample_receipt_line": [],
 }

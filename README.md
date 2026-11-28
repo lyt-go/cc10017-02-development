@@ -16,7 +16,9 @@
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/sample_receipt.py  样品领取单与试验核销专用接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
+│   ├── app/services/sample_receipt.py  样品领取/封条核对/实物核销规则
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
 ├── .gitignore
@@ -68,6 +70,34 @@ npm run dev
 | 质量审查 | `quality_check` | 审查记录 | 审查对象、审查类型、审查标准 |
 | 仪器标定 | `equipment_calib` | 标定记录 | 仪器名称、仪器编号、标定日期 |
 | 数据归档 | `data_archive` | 归档档案 | 归档对象、归档类型、数据量 |
+
+## 样品领取（整箱土样逐件核对）
+
+整箱土样到样后，试验员在「样品领取」页按**项目 + 交接箱**打开领取单，逐件扫录封条
+登记实际收到的样品。该能力是 `soil_sample → lab_test` 之间的领域子流程，使用独立的
+交接箱/领取台账（`handover_box`、`handover_item`、`sample_receipt`、
+`sample_receipt_line`），不计入 18 个标准业务模块。
+
+接口（前缀 `/api/sample-receipt`）：
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/boxes?project_id=&keyword=` | 按项目和交接箱查看领取单与领取进度 |
+| GET | `/boxes/{交接箱编号}` | 逐件核对结果，并从已领土样追溯到消耗它的试验单 |
+| POST | `/submit` | 提交本次领取（可多件，逐件带扫录封条号与领取结果） |
+| POST | `/lab-test/register` | 室内试验登记，核销实物件号并返回试验记录编号 |
+
+业务规则（集中在 `app/services/sample_receipt.py`，写操作由同一把锁串行化）：
+
+- 扫录封条与送检记录一致、且样品已送检才能登记「已领取」；冲突只能列「差异件」，
+  跳级登记为已领取一律拒绝。
+- 另一工程（所属项目不同）的封条不能用于本箱，按硬错误拒绝。
+- 同名样品须核对送检项目与钻孔，扫录样品编号与送检记录不一致即拒绝。
+- 尚未送检的样品只能列为差异件。
+- 每件实物只生效一笔领用，重复/并发提交只保留一笔；差异件补齐正确封条后旧记录作废、
+  新领取生效。
+- 同箱存在未解决的封条差异时，不能生成被核销的试验单；核销后可在交接箱查询中
+  从土样反查到实际消耗它的试验单，且同一件不会被重复核销。
 
 ## 约定
 
